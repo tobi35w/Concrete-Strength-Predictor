@@ -1,0 +1,263 @@
+{
+  "dataset": {
+    "raw_rows": 1030,
+    "missing_values_total": 0,
+    "missing_by_column": {
+      "cement": 0,
+      "slag": 0,
+      "ash": 0,
+      "water": 0,
+      "superplastic": 0,
+      "coarseagg": 0,
+      "fineagg": 0,
+      "age": 0,
+      "strength": 0
+    },
+    "duplicate_rows_removed": 25,
+    "clean_rows": 1005,
+    "train_rows": 804,
+    "test_rows": 201,
+    "test_size": 0.2,
+    "random_state": 42,
+    "summary_stats": {
+      "cement": {
+        "mean": 278.629,
+        "std": 104.345,
+        "min": 102.0,
+        "50%": 265.0,
+        "max": 540.0
+      },
+      "slag": {
+        "mean": 72.043,
+        "std": 86.171,
+        "min": 0.0,
+        "50%": 20.0,
+        "max": 359.4
+      },
+      "ash": {
+        "mean": 55.535,
+        "std": 64.207,
+        "min": 0.0,
+        "50%": 0.0,
+        "max": 200.1
+      },
+      "water": {
+        "mean": 182.074,
+        "std": 21.341,
+        "min": 121.75,
+        "50%": 185.7,
+        "max": 247.0
+      },
+      "superplastic": {
+        "mean": 6.032,
+        "std": 5.92,
+        "min": 0.0,
+        "50%": 6.1,
+        "max": 32.2
+      },
+      "coarseagg": {
+        "mean": 974.376,
+        "std": 77.58,
+        "min": 801.0,
+        "50%": 968.0,
+        "max": 1145.0
+      },
+      "fineagg": {
+        "mean": 772.687,
+        "std": 80.34,
+        "min": 594.0,
+        "50%": 780.0,
+        "max": 992.6
+      },
+      "age": {
+        "mean": 45.857,
+        "std": 63.735,
+        "min": 1.0,
+        "50%": 28.0,
+        "max": 365.0
+      },
+      "strength": {
+        "mean": 35.25,
+        "std": 16.285,
+        "min": 2.332,
+        "50%": 33.798,
+        "max": 82.599
+      }
+    }
+  },
+  "features": {
+    "raw_features": [
+      "cement",
+      "slag",
+      "ash",
+      "water",
+      "superplastic",
+      "coarseagg",
+      "fineagg",
+      "age"
+    ],
+    "engineered_features": [
+      "total_binder",
+      "water_cement_ratio",
+      "water_binder_ratio",
+      "total_aggregate",
+      "aggregate_binder_ratio",
+      "fine_to_coarse_ratio",
+      "log_age"
+    ],
+    "all_features": [
+      "cement",
+      "slag",
+      "ash",
+      "water",
+      "superplastic",
+      "coarseagg",
+      "fineagg",
+      "age",
+      "total_binder",
+      "water_cement_ratio",
+      "water_binder_ratio",
+      "total_aggregate",
+      "aggregate_binder_ratio",
+      "fine_to_coarse_ratio",
+      "log_age"
+    ]
+  },
+  "models": [
+    {
+      "model": "Tuned Gradient Boosting",
+      "category": "Tuned",
+      "cv_r2_mean": 0.9241,
+      "cv_r2_std": 0.0079,
+      "cv_rmse_mean": 4.3943,
+      "train_r2": 0.9872,
+      "train_rmse": 1.8086,
+      "test_r2": 0.9438,
+      "test_rmse": 4.0944,
+      "test_mae": 2.6602
+    },
+    {
+      "model": "Gradient Boosting",
+      "category": "Advanced",
+      "cv_r2_mean": 0.9224,
+      "cv_r2_std": 0.0077,
+      "cv_rmse_mean": 4.4425,
+      "train_r2": 0.9846,
+      "train_rmse": 1.9847,
+      "test_r2": 0.9425,
+      "test_rmse": 4.1415,
+      "test_mae": 2.8034
+    },
+    {
+      "model": "HistGradientBoosting",
+      "category": "Advanced",
+      "cv_r2_mean": 0.9207,
+      "cv_r2_std": 0.004,
+      "cv_rmse_mean": 4.4934,
+      "train_r2": 0.9872,
+      "train_rmse": 1.8126,
+      "test_r2": 0.9364,
+      "test_rmse": 4.3549,
+      "test_mae": 2.7248
+    },
+    {
+      "model": "Extra Trees",
+      "category": "Advanced",
+      "cv_r2_mean": 0.9017,
+      "cv_r2_std": 0.0117,
+      "cv_rmse_mean": 4.9919,
+      "train_r2": 0.9972,
+      "train_rmse": 0.8439,
+      "test_r2": 0.9271,
+      "test_rmse": 4.6633,
+      "test_mae": 2.917
+    },
+    {
+      "model": "Random Forest",
+      "category": "Advanced",
+      "cv_r2_mean": 0.9005,
+      "cv_r2_std": 0.0068,
+      "cv_rmse_mean": 5.0291,
+      "train_r2": 0.9857,
+      "train_rmse": 1.9167,
+      "test_r2": 0.92,
+      "test_rmse": 4.8853,
+      "test_mae": 3.4691
+    },
+    {
+      "model": "SVR (RBF)",
+      "category": "Baseline",
+      "cv_r2_mean": 0.8743,
+      "cv_r2_std": 0.0143,
+      "cv_rmse_mean": 5.6379,
+      "train_r2": 0.9189,
+      "train_rmse": 4.5593,
+      "test_r2": 0.8907,
+      "test_rmse": 5.711,
+      "test_mae": 3.7887
+    },
+    {
+      "model": "KNN Regressor",
+      "category": "Baseline",
+      "cv_r2_mean": 0.8084,
+      "cv_r2_std": 0.0135,
+      "cv_rmse_mean": 6.9779,
+      "train_r2": 0.8899,
+      "train_rmse": 5.3141,
+      "test_r2": 0.8467,
+      "test_rmse": 6.762,
+      "test_mae": 5.0655
+    },
+    {
+      "model": "Ridge Regression",
+      "category": "Baseline",
+      "cv_r2_mean": 0.8207,
+      "cv_r2_std": 0.016,
+      "cv_rmse_mean": 6.7391,
+      "train_r2": 0.8303,
+      "train_rmse": 6.5961,
+      "test_r2": 0.8157,
+      "test_rmse": 7.4151,
+      "test_mae": 5.6762
+    },
+    {
+      "model": "Linear Regression",
+      "category": "Baseline",
+      "cv_r2_mean": 0.821,
+      "cv_r2_std": 0.0163,
+      "cv_rmse_mean": 6.7337,
+      "train_r2": 0.8307,
+      "train_rmse": 6.5893,
+      "test_r2": 0.8144,
+      "test_rmse": 7.4406,
+      "test_mae": 5.6813
+    }
+  ],
+  "best_model": {
+    "model": "Tuned Gradient Boosting",
+    "category": "Tuned",
+    "cv_r2_mean": 0.9241,
+    "cv_r2_std": 0.0079,
+    "cv_rmse_mean": 4.3943,
+    "train_r2": 0.9872,
+    "train_rmse": 1.8086,
+    "test_r2": 0.9438,
+    "test_rmse": 4.0944,
+    "test_mae": 2.6602,
+    "hyperparameters": {
+      "model__subsample": 1.0,
+      "model__n_estimators": 200,
+      "model__max_depth": 4,
+      "model__learning_rate": 0.1
+    },
+    "model_path": "models/best_model.joblib"
+  },
+  "tuning_results": {
+    "Tuned Gradient Boosting": {
+      "model__subsample": 1.0,
+      "model__n_estimators": 200,
+      "model__max_depth": 4,
+      "model__learning_rate": 0.1
+    }
+  }
+}
