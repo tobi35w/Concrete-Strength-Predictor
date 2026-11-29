@@ -1,75 +1,56 @@
-"""Data acquisition module for the Concrete Compressive Strength Predictor.
+"""Data acquisition and schema validation module for Concrete IQ.
 
 Assigned To:
-    Member 1: Emezue Chukwuebuka Daniel (24/2672) — Project Lead & Data Acquisition
+    Member 1: Emezue Chukwuebuka Daniel (24/2672) — Project Lead, Configuration & Data Acquisition
 Dependencies:
-    None (Project Kickoff)
+    src/config.py, data/concrete_data.csv (or data/Concrete_Data.xls)
 """
 
-from __future__ import annotations
+import sys
 
-from pathlib import Path
-import urllib.request
 import pandas as pd
 
-DATASET_URL = (
-    "https://raw.githubusercontent.com/stedy/"
-    "Machine-Learning-with-R-datasets/master/concrete.csv"
-)
-
-EXPECTED_COLUMNS = [
-    "cement",
-    "slag",
-    "ash",
-    "water",
-    "superplastic",
-    "coarseagg",
-    "fineagg",
-    "age",
-    "strength",
-]
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DATA_PATH = PROJECT_ROOT / "dataset" / "Concrete_Data.xls"
+from src.config import CSV_PATH, DATA_DIR, DATASET_PAGE, FEATURES, TARGET, XLS_PATH
 
 
-def load_concrete_data(data_path: Path | str = DEFAULT_DATA_PATH) -> pd.DataFrame:
-    """Load the UCI Concrete Compressive Strength dataset from dataset/Concrete_Data.xls.
+def print_setup_instructions():
+    """Explain how to get the dataset. We never invent fake training data."""
+    print(
+        "\n[ERROR] Dataset not found.\n\n"
+        "This project uses the UCI Concrete Compressive Strength dataset.\n"
+        "To set it up:\n"
+        f"  1. Open {DATASET_PAGE}\n"
+        "  2. Click 'Download' and unzip the file.\n"
+        f"  3. Copy 'Concrete_Data.xls' into: {DATA_DIR}\n"
+        "  4. Run:  pip install xlrd   (needed to read .xls files)\n"
+        "  5. Run:  python train_model.py\n"
+    )
 
-    Falls back to downloading the CSV mirror if the local .xls file is absent.
-    Standardizes the 9 columns and validates shape and numeric types.
-    """
-    path = Path(data_path)
 
-    if path.exists() and path.suffix.lower() in {".xls", ".xlsx"}:
-        df = pd.read_excel(path, engine="xlrd")
-    elif path.exists():
-        df = pd.read_csv(path)
+def load_dataset() -> pd.DataFrame:
+    """Load the dataset from the CSV, or from the original UCI .xls file."""
+    if CSV_PATH.exists():
+        df = pd.read_csv(CSV_PATH)
+
+    elif XLS_PATH.exists():
+        try:
+            df = pd.read_excel(XLS_PATH)
+        except ImportError:
+            print("[ERROR] Reading .xls files needs the 'xlrd' package. Run: pip install xlrd")
+            sys.exit(1)
+        # The UCI file has long column names; rename them (same order) to short ones.
+        df.columns = FEATURES + [TARGET]
+        df.to_csv(CSV_PATH, index=False)  # save a clean CSV for next time
+        print(f"Converted {XLS_PATH.name} -> {CSV_PATH.name}")
+
     else:
-        csv_fallback = PROJECT_ROOT / "dataset" / "concrete_data.csv"
-        csv_fallback.parent.mkdir(parents=True, exist_ok=True)
-        urllib.request.urlretrieve(DATASET_URL, csv_fallback)
-        df = pd.read_csv(csv_fallback)
+        print_setup_instructions()
+        sys.exit(1)
 
-    if len(df.columns) != len(EXPECTED_COLUMNS):
-        raise ValueError(
-            f"Unexpected column count ({len(df.columns)}) in dataset; expected 9."
-        )
+    # Make sure every column we need is actually there.
+    missing_columns = [c for c in FEATURES + [TARGET] if c not in df.columns]
+    if missing_columns:
+        print(f"[ERROR] The dataset is missing these columns: {missing_columns}")
+        sys.exit(1)
 
-    df.columns = EXPECTED_COLUMNS
-
-    if df.shape[0] < 1000:
-        raise ValueError(f"Expected >= 1000 rows, found {df.shape[0]}.")
-
-    for col in EXPECTED_COLUMNS:
-        df[col] = pd.to_numeric(df[col], errors="raise")
-        if df[col].isna().all():
-            raise ValueError(f"Column '{col}' is entirely null.")
-
-    return df
-
-
-if __name__ == "__main__":
-    data = load_concrete_data()
-    print(f"Loaded dataset with shape: {data.shape}")
-    print(data.head())
+    return df[FEATURES + [TARGET]]

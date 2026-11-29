@@ -1,19 +1,17 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
-*.py[cod]
-*$py.class
-
-# Pytest / test caches
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Virtual environments & local env files
+*.pyc
 .venv/
 venv/
-ENV/
-.env
 
-# OS / Editor metadata
+# Local prediction history (created when the app runs)
+data/predictions.db
+
+# Generated per-member handoff folders
+member_packages/
+.pytest_cache/
+
+# Editors / OS
 .DS_Store
-Thumbs.db
+.vscode/
+.idea/

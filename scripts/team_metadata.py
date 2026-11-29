@@ -1,4 +1,8 @@
-"""Shared Group 5 member roster, task assignments, and dependency definitions."""
+"""Shared Group 5 member roster, task assignments, and dependency definitions for Concrete IQ.
+
+Assigned To:
+    Member 10: Obregoro Iruo-oghene (24/0144) — QA Testing, Documentation & Group Deliverables Coordinator
+"""
 
 from __future__ import annotations
 
@@ -7,194 +11,277 @@ GROUP_MEMBERS = [
         "num": 1,
         "name": "Emezue Chukwuebuka Daniel",
         "matric": "24/2672",
-        "role": "Project Lead & Data Acquisition",
-        "phase": "Phase 1: Data",
-        "files": "src/data_loader.py, dataset/Concrete_Data.xls",
+        "role": "Project Lead, Configuration & Data Acquisition",
+        "phase": "Phase 1: Data & Configuration",
+        "files": "src/__init__.py, src/config.py, src/data_loader.py, data/concrete_data.csv, data/README.md",
+        "owned_paths": [
+            "src/__init__.py",
+            "src/config.py",
+            "src/data_loader.py",
+            "data/concrete_data.csv",
+            "data/README.md",
+        ],
         "depends_on": "None (Project Kickoff)",
-        "unblocks": "Member 2 (Data Cleaning & Preprocessing)",
+        "unblocks": "Member 2 (Preprocessing), Member 6 (Database), Member 7 (UI System)",
+        "reads_from": "data/concrete_data.csv (or UCI Concrete_Data.xls)",
+        "saves_to": "src/config.py, src/data_loader.py",
+        "can_do_while_waiting": (
+            "Set up the shared folder layout, standardize the 8 input feature names and target, "
+            "and configure validation bounds and section definitions in src/config.py."
+        ),
         "needed_to_do": (
-            "Adapt the AxelSeanCP/Concrete-Strength-Prediction starting repository, "
-            "configure local loading from dataset/Concrete_Data.xls (1,030 samples across "
-            "8 mix/age inputs and strength target), standardize column names, and validate schema."
+            "Centralize shared paths, model constants, UI field definitions, and dataset loading "
+            "from data/concrete_data.csv (with Concrete_Data.xls fallback) and validate all 9 required columns."
         ),
         "what_they_did": (
-            "Implemented load_concrete_data() in src/data_loader.py to load and validate "
-            "the 1,030-row x 9-column dataset directly from dataset/Concrete_Data.xls "
-            "(with CSV fallback) using xlrd and strict numeric type checks."
+            "Built src/config.py (FEATURES, FIELDS, SECTIONS, PAGES, and path constants) and "
+            "load_dataset() in src/data_loader.py to load and validate the 1,030-row x 9-column UCI dataset."
         ),
     },
     {
         "num": 2,
         "name": "Iyinbor Benjamin",
         "matric": "24/2067",
-        "role": "Data Cleaning & Preprocessing Engineer",
-        "phase": "Phase 1: Data",
+        "role": "Data Cleaning, Validation & Train/Test Split Engineer",
+        "phase": "Phase 1: Data & Configuration",
         "files": "src/preprocessing.py",
-        "depends_on": "Member 1 (dataset/Concrete_Data.xls, src/data_loader.py)",
-        "unblocks": "Member 3 (EDA) & Member 4 (Feature Engineering)",
+        "owned_paths": ["src/preprocessing.py"],
+        "depends_on": "Member 1 (src/config.py, src/data_loader.py)",
+        "unblocks": "Member 3 (Modeling), Member 4 (Evaluation & Artifacts), Member 5 (Predictor)",
+        "reads_from": "src/config.py, src/data_loader.py",
+        "saves_to": "src/preprocessing.py (clean_dataset, split_dataset, build_dataset_metadata)",
+        "can_do_while_waiting": (
+            "Draft clean_dataset() numeric coercion, non-negative filtering, exact-duplicate removal, "
+            "and reproducible 80/20 splitting (random_state=42) using a small sample DataFrame."
+        ),
         "needed_to_do": (
-            "Upgrade upstream preprocessing by removing duplicate records while preserving "
-            "valid high-age curing samples (180–365 days) that aggressive IQR filtering "
-            "previously discarded, and create a reproducible 80/20 split."
+            "Remove invalid or duplicate records from the 1,030 raw mixes, split the cleaned data "
+            "into reproducible 80/20 train/test sets, and compute dataset range metadata."
         ),
         "what_they_did": (
-            "Built clean_and_split_data() in src/preprocessing.py. Verified 0 missing "
-            "values, removed 25 exact duplicate rows (1,030 -> 1,005 unique rows), "
-            "preserved valid curing-age samples, and produced an 80/20 split (804 / 201)."
+            "Implemented clean_dataset(), split_dataset(), and build_dataset_metadata() in "
+            "src/preprocessing.py: removed 25 exact duplicates (1,030 -> 1,005 mixes), created the "
+            "804/201 split, and exported min/max/mean feature ranges and observed strength values."
         ),
     },
     {
         "num": 3,
         "name": "Oarue-Itseuwa Osione Onoarue",
         "matric": "24/2160",
-        "role": "EDA & Visualization Lead",
-        "phase": "Phase 2: EDA & Features",
-        "files": "src/eda.py, outputs/figures/eda_*.png",
-        "depends_on": "Member 2 (cleaned 1,005-row dataset)",
-        "unblocks": "Member 4 (Feature Engineering insights)",
+        "role": "Machine Learning Training & Baseline Engineer",
+        "phase": "Phase 2: Modeling & Persistence",
+        "files": "src/modeling.py",
+        "owned_paths": ["src/modeling.py"],
+        "depends_on": "Member 2 (src/preprocessing.py — 804-row training split)",
+        "unblocks": "Member 4 (Evaluation, Cross-Validation & Persistence)",
+        "reads_from": "src/config.py, src/preprocessing.py",
+        "saves_to": "src/modeling.py (train_random_forest, train_linear_baseline)",
+        "can_do_while_waiting": (
+            "Configure RandomForestRegressor (200 trees, random_state=42) and LinearRegression "
+            "baseline training wrappers against synthetic tabular arrays."
+        ),
         "needed_to_do": (
-            "Analyze feature distributions, skewness, linear correlations, and non-linear "
-            "physical interactions between cement, water, curing age, and strength."
+            "Train the primary 200-tree Random Forest Regressor and an ordinary Linear Regression "
+            "baseline on the identical 804-row training set for honest comparison."
         ),
         "what_they_did": (
-            "Created generate_eda_plots() in src/eda.py producing 3 high-DPI charts: "
-            "eda_distributions.png (3x3 histograms/KDE), eda_correlation.png (Pearson r "
-            "heatmap), and eda_relationships.png (strength vs cement, water, age, w/c)."
+            "Built train_random_forest() and train_linear_baseline() in src/modeling.py using "
+            "200 estimators and fixed random_state=42 for reproducible benchmarking."
         ),
     },
     {
         "num": 4,
         "name": "Daodu Oluwaseun James",
         "matric": "24/1370",
-        "role": "Feature Engineering Specialist",
-        "phase": "Phase 2: EDA & Features",
-        "files": "src/features.py",
-        "depends_on": "Member 2 (cleaned data) & Member 3 (EDA insights)",
-        "unblocks": "Member 5 (Baseline Models), Member 6 (Advanced Models), Member 9 (App/CLI)",
+        "role": "Model Evaluation, Cross-Validation & Persistence Specialist",
+        "phase": "Phase 2: Modeling & Persistence",
+        "files": "src/evaluation.py, train_model.py, model/concrete_model.joblib, model/metrics.json",
+        "owned_paths": [
+            "src/evaluation.py",
+            "train_model.py",
+            "model/concrete_model.joblib",
+            "model/metrics.json",
+        ],
+        "depends_on": "Member 2 (split_dataset) & Member 3 (train_random_forest, train_linear_baseline)",
+        "unblocks": "Member 5 (Prediction Engine) & Member 9 (App Shell & Performance Page)",
+        "reads_from": "src/preprocessing.py, src/modeling.py",
+        "saves_to": "src/evaluation.py, train_model.py, model/concrete_model.joblib, model/metrics.json",
+        "can_do_while_waiting": (
+            "Write R2/MAE/RMSE metric calculators, 5-fold cross-validation helpers, feature importance "
+            "ranking, and the metrics.json serialization schema."
+        ),
         "needed_to_do": (
-            "Translate civil engineering domain knowledge into leak-free sklearn "
-            "pipeline features capturing binder totals, water-cement ratios, and "
-            "logarithmic curing time."
+            "Evaluate Random Forest and Linear Regression on unseen test data, run 5-fold CV, "
+            "build test-set comparison records, and persist the model and metrics artifacts."
         ),
         "what_they_did": (
-            "Implemented ConcreteFeatureEngineer (BaseEstimator, TransformerMixin) in "
-            "src/features.py adding 7 domain features (total_binder, water_cement_ratio, "
-            "water_binder_ratio, total_aggregate, aggregate_binder_ratio, "
-            "fine_to_coarse_ratio, log_age) for 15 total features."
+            "Created src/evaluation.py and the root train_model.py pipeline, persisting "
+            "model/concrete_model.joblib and model/metrics.json with Test R2, MAE, RMSE, "
+            "5-fold CV R2, overfitting check, feature importances, and 201 test records."
         ),
     },
     {
         "num": 5,
         "name": "Kola-Kareem Oladipupo Tobiloba",
         "matric": "24/1133",
-        "role": "Baseline Modeling Engineer",
-        "phase": "Phase 3: Modeling",
-        "files": "src/models_baseline.py",
-        "depends_on": "Member 4 (ConcreteFeatureEngineer & train/test split)",
-        "unblocks": "Member 6 (Advanced Models) & Member 7 (Tuning)",
+        "role": "Prediction Engine, Input Validation & Mix Analytics Lead",
+        "phase": "Phase 3: Inference & Backend",
+        "files": "src/predictor.py",
+        "owned_paths": ["src/predictor.py"],
+        "depends_on": "Member 1 (FIELDS, FEATURES) & Member 4 (model/concrete_model.joblib, model/metrics.json)",
+        "unblocks": "Member 8 (Dashboard & Strength Predictor Pages)",
+        "reads_from": "src/config.py, model/concrete_model.joblib, model/metrics.json",
+        "saves_to": "src/predictor.py",
+        "can_do_while_waiting": (
+            "Implement input error/warning validation, percentile interpretation helpers, "
+            "and water-cement / water-binder ratio calculations."
+        ),
         "needed_to_do": (
-            "Wrap upstream non-tree models (KNN, SVR) alongside Linear and Ridge "
-            "regression inside leak-free sklearn Pipelines with single-pass 5-fold CV."
+            "Validate user mix inputs against sanity bounds and training ranges, predict strength "
+            "with 80% tree-agreement intervals, simulate strength over curing age, and interpret results."
         ),
         "what_they_did": (
-            "Built build_baseline_models() and shared evaluate_model_suite() in "
-            "src/models_baseline.py benchmarking Linear Regression, Ridge Regression, "
-            "KNN Regressor, and SVR (RBF) via single-pass cross_validate."
+            "Implemented validate_inputs(), predict_strength(), strength_over_time(), "
+            "interpret_result(), and compute_derived_mix_metrics() in src/predictor.py."
         ),
     },
     {
         "num": 6,
         "name": "Livi-Uzodinma Ugochukwu Daniel",
         "matric": "24/2128",
-        "role": "Advanced & Ensemble Modeling Engineer",
-        "phase": "Phase 3: Modeling",
-        "files": "src/models_advanced.py",
-        "depends_on": "Member 4 (engineered features) & Member 5 (baseline benchmarks)",
-        "unblocks": "Member 7 (Hyperparameter Tuning)",
+        "role": "Database & Prediction History Backend Engineer",
+        "phase": "Phase 3: Inference & Backend",
+        "files": "src/database_manager.py, database.py",
+        "owned_paths": ["src/database_manager.py", "database.py"],
+        "depends_on": "Member 1 (src/config.py: DB_PATH)",
+        "unblocks": "Member 8 (Dashboard & Predictor) & Member 9 (Prediction History Page)",
+        "reads_from": "src/config.py (DB_PATH)",
+        "saves_to": "src/database_manager.py, database.py, data/predictions.db",
+        "can_do_while_waiting": (
+            "Design the SQLite predictions table schema and parameterized CRUD functions "
+            "using sqlite3 context managers."
+        ),
         "needed_to_do": (
-            "Upgrade upstream shallow ensembles (16 trees) to properly sized bagging and "
-            "boosting regressors to capture non-linear mix interactions."
+            "Build a reliable local SQLite backend storing all mix inputs, timestamps, and predicted "
+            "strengths with safe parameterized queries, summary stats, and delete actions."
         ),
         "what_they_did": (
-            "Implemented build_advanced_models() in src/models_advanced.py benchmarking "
-            "Random Forest (150 trees), Extra Trees (150 trees), Gradient Boosting (200), "
-            "and HistGradientBoosting (200) under identical 5-fold CV and test protocols."
+            "Implemented src/database_manager.py and root database.py providing init_db(), "
+            "save_prediction(), get_predictions(), get_summary(), delete_prediction(), and "
+            "delete_all_predictions()."
         ),
     },
     {
         "num": 7,
         "name": "Dare James Daniel",
         "matric": "24/0781",
-        "role": "Hyperparameter Tuning & Cross-Validation Engineer",
-        "phase": "Phase 4: Tuning",
-        "files": "src/train_and_tune.py, models/best_model.joblib, outputs/metrics.json",
-        "depends_on": "Member 5 & Member 6 (all 8 baseline & advanced candidate pipelines)",
-        "unblocks": "Member 8 (Evaluation) & Member 9 (Web App + CLI)",
+        "role": "UI Design System, Theme & Reusable Chart Components Engineer",
+        "phase": "Phase 4: UI & Application",
+        "files": "style.css, .streamlit/config.toml, src/ui_components.py",
+        "owned_paths": ["style.css", ".streamlit/config.toml", "src/ui_components.py"],
+        "depends_on": "Member 1 (src/config.py: FEATURES, FIELDS, CSS_PATH)",
+        "unblocks": "Member 8 (Core Pages) & Member 9 (Insight Pages & App Shell)",
+        "reads_from": "src/config.py",
+        "saves_to": "style.css, .streamlit/config.toml, src/ui_components.py",
+        "can_do_while_waiting": (
+            "Build the black-and-white CSS design tokens, Streamlit theme config, Plotly styling "
+            "helper, stat cards, and SVG cube logo."
+        ),
         "needed_to_do": (
-            "Run systematic 5-fold hyperparameter tuning on Gradient Boosting, select "
-            "the overall best generalized model across all 9 candidates, and persist artifacts."
+            "Deliver Concrete IQ's monochrome engineering dashboard theme, responsive CSS layout, "
+            "and reusable UI/chart helpers shared across all five pages."
         ),
         "what_they_did": (
-            "Created train_tune_and_save() in src/train_and_tune.py running 5-fold "
-            "RandomizedSearchCV (12 iterations) on Gradient Boosting, saving "
-            "models/best_model.joblib and full 9-model metrics to outputs/metrics.json."
+            "Authored style.css, .streamlit/config.toml, and src/ui_components.py (CUBE_ICON, "
+            "page_header, stat_cards, card_title, style_chart, show_chart, fmt, composition_rows, "
+            "and scroll_to_top)."
         ),
     },
     {
         "num": 8,
         "name": "Ebenezer Anjolajesu Semilore",
         "matric": "24/2370",
-        "role": "Model Evaluation & Interpretability Analyst",
-        "phase": "Phase 5: Delivery",
-        "files": "src/evaluate.py, outputs/figures/eval_*.png, dependency_workflow.png",
-        "depends_on": "Member 7 (models/best_model.joblib, outputs/metrics.json)",
-        "unblocks": "Member 10 (Presentation, PDF Report & Integration Tests)",
+        "role": "Dashboard & Strength Predictor Pages Engineer",
+        "phase": "Phase 4: UI & Application",
+        "files": "src/pages_core.py",
+        "owned_paths": ["src/pages_core.py"],
+        "depends_on": "Member 5 (src/predictor.py), Member 6 (database.py), Member 7 (src/ui_components.py)",
+        "unblocks": "Member 9 (App Shell Integration)",
+        "reads_from": "src/config.py, src/predictor.py, database.py, src/ui_components.py",
+        "saves_to": "src/pages_core.py",
+        "can_do_while_waiting": (
+            "Build the 4-section input form layout, button callbacks, hero banner, "
+            "strength meter HTML, and strength-over-time Plotly chart template."
+        ),
         "needed_to_do": (
-            "Audit final model generalization via residual diagnostics, predicted-vs-actual "
-            "plots, multi-model benchmark charts, and feature importance explanations."
+            "Implement the Dashboard hero and summary view plus the interactive Strength Predictor "
+            "form, sample-mix loader, tree-agreement meter, mix composition, and curing timeline."
         ),
         "what_they_did": (
-            "Built evaluate_and_plot() and generate_dependency_workflow_diagram() in "
-            "src/evaluate.py generating eval_model_comparison.png, eval_predicted_vs_actual.png, "
-            "eval_residuals.png, eval_feature_importance.png, and dependency_workflow.png."
+            "Implemented page_dashboard(), page_predictor(), render_result(), render_analysis(), "
+            "run_prediction(), and state callbacks in src/pages_core.py."
         ),
     },
     {
         "num": 9,
         "name": "Daniel Peter",
         "matric": "24/1345",
-        "role": "Application & Deployment Engineer (Web App + CLI)",
-        "phase": "Phase 5: Delivery",
-        "files": "app.py, predict_cli.py",
-        "depends_on": "Member 4 (src/features.py) & Member 7 (models/best_model.joblib)",
-        "unblocks": "Member 10 (End-to-End Integration Testing & Demo)",
+        "role": "History, Model Performance, About Pages & App Shell Engineer",
+        "phase": "Phase 4: UI & Application",
+        "files": "src/pages_insights.py, app.py, requirements.txt",
+        "owned_paths": ["src/pages_insights.py", "app.py", "requirements.txt"],
+        "depends_on": "Member 4 (model/*), Member 6 (database.py), Member 7 (src/ui_components.py), Member 8 (src/pages_core.py)",
+        "unblocks": "Member 10 (Integration Testing, Docs & Deliverables)",
+        "reads_from": "model/concrete_model.joblib, model/metrics.json, style.css, database.py, src/pages_core.py",
+        "saves_to": "src/pages_insights.py, app.py",
+        "can_do_while_waiting": (
+            "Draft the Prediction History cards, CSV export, Performance scatter/importance charts, "
+            "About page tables, and sidebar status widget."
+        ),
         "needed_to_do": (
-            "Deliver both an interactive Streamlit web app for real-time concrete mix "
-            "testing and a scriptable CLI predictor returning MPa, psi, and concrete grade."
+            "Build the History, Model Performance, About, and Setup Required pages, and wire all "
+            "modules together inside the cached Streamlit app.py entrypoint."
         ),
         "what_they_did": (
-            "Built predict_cli.py (argparse CLI with concrete grade classification) and "
-            "app.py (interactive Streamlit dashboard with mix presets, sliders, w/c ratio, "
-            "MPa/psi output, and embedded EDA/evaluation charts)."
+            "Created src/pages_insights.py and refactored app.py with cached model/metrics loaders, "
+            "scikit-learn version checking, sidebar navigation, and 5-page routing."
         ),
     },
     {
         "num": 10,
         "name": "Obregoro Iruo-oghene",
         "matric": "24/0144",
-        "role": "Testing, Documentation & Presentation Coordinator",
-        "phase": "Phase 5: Delivery",
-        "files": "tests/test_pipeline.py, README.md, requirements.txt, deliverables/*",
-        "depends_on": "Members 1–9 (all code modules, metrics, figures, and app)",
-        "unblocks": "Final Project Submission & Group Defense",
+        "role": "QA Testing, Documentation & Group Deliverables Coordinator",
+        "phase": "Phase 5: Verification & Delivery",
+        "files": (
+            "tests/test_concrete_iq.py, README.md, PROJECT_EXPLANATION.md, "
+            "scripts/team_metadata.py, scripts/generate_deliverables.py, deliverables/*"
+        ),
+        "owned_paths": [
+            "tests/test_concrete_iq.py",
+            "README.md",
+            "PROJECT_EXPLANATION.md",
+            "scripts/__init__.py",
+            "scripts/team_metadata.py",
+            "scripts/generate_deliverables.py",
+            "deliverables/Group5_Work_Assignment_and_Handoff_Plan.pdf",
+            "deliverables/Group5_Work_Breakdown_and_Dependencies.pdf",
+        ],
+        "depends_on": "Members 1-9 (all src/ modules, model artifacts, database, and app.py)",
+        "unblocks": "Final Group 5 Submission & Defense",
+        "reads_from": "All src/ modules, train_model.py, database.py, app.py, model/metrics.json",
+        "saves_to": "tests/test_concrete_iq.py, README.md, deliverables/*.pdf",
+        "can_do_while_waiting": (
+            "Draft the pytest verification cases for data loading, cleaning, prediction bounds, "
+            "database CRUD, and Streamlit AppTest smoke checks alongside the PDF templates."
+        ),
         "needed_to_do": (
-            "Verify end-to-end pipeline correctness with automated pytest tests, write "
-            "reproducible documentation, and compile the Group 5 PowerPoint and PDF report."
+            "Verify end-to-end integration across all 9 upstream members via pytest, maintain "
+            "documentation, and compile the Group 5 Work Assignment and Dependency PDF reports."
         ),
         "what_they_did": (
-            "Created tests/test_pipeline.py, README.md, requirements.txt, and "
-            "scripts/generate_pptx.py + scripts/generate_pdf.py to deliver the 12-slide "
-            "PowerPoint deck and comprehensive PDF dependency report."
+            "Created tests/test_concrete_iq.py, updated README.md with the 10-member architecture, "
+            "and generated the Group 5 PDF Work Assignment and Dependency reports."
         ),
     },
 ]

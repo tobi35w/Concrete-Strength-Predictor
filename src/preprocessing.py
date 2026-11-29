@@ -1,81 +1,70 @@
-"""Data cleaning and train/test splitting module.
+"""Data cleaning, deduplication, splitting, and metadata summary module for Concrete IQ.
 
 Assigned To:
-    Member 2: Iyinbor Benjamin (24/2067) — Data Cleaning & Preprocessing Engineer
+    Member 2: Iyinbor Benjamin (24/2067) — Data Cleaning, Validation & Train/Test Split Engineer
 Dependencies:
-    Member 1: Emezue Chukwuebuka Daniel (24/2672) — data/concrete_data.csv & src/data_loader.py
+    Member 1 (src/config.py, src/data_loader.py, data/concrete_data.csv)
 """
 
-from __future__ import annotations
-
-from typing import Any
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from src.features import RAW_FEATURES
-
-TARGET_COLUMN = "strength"
+from src.config import DATASET_PAGE, FEATURES, RANDOM_STATE, TARGET, TEST_SIZE
 
 
-def clean_and_split_data(
-    df: pd.DataFrame,
-    test_size: float = 0.2,
-    random_state: int = 42,
-) -> tuple[
-    pd.DataFrame,
-    pd.DataFrame,
-    pd.DataFrame,
-    pd.Series,
-    pd.Series,
-    dict[str, Any],
-]:
-    """Clean raw concrete dataset and split into train and test sets.
+def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Remove invalid rows and duplicates. Returns the clean data and a report."""
+    rows_raw = len(df)
 
-    Args:
-        df: Raw DataFrame loaded from concrete_data.csv.
-        test_size: Fraction of unique rows reserved for test evaluation.
-        random_state: Random seed for reproducible splitting.
+    # Turn anything that is not a number into NaN ("not a number")...
+    df = df.apply(pd.to_numeric, errors="coerce")
+    # ...then drop rows with missing values or physically impossible negatives.
+    df = df.dropna()
+    df = df[(df >= 0).all(axis=1)]
+    rows_after_invalid = len(df)
 
-    Returns:
-        Tuple of (clean_df, X_train, X_test, y_train, y_test, cleaning_report).
-    """
-    raw_rows = int(len(df))
-    missing_counts = {col: int(df[col].isna().sum()) for col in df.columns}
-    total_missing = int(sum(missing_counts.values()))
+    # Duplicate rows could end up in BOTH the training and test sets, which
+    # would make the test score look better than it really is.
+    df = df.drop_duplicates().reset_index(drop=True)
 
-    clean_df = df.copy()
-    if total_missing > 0:
-        clean_df = clean_df.dropna().reset_index(drop=True)
-
-    duplicate_count = int(clean_df.duplicated().sum())
-    clean_df = clean_df.drop_duplicates().reset_index(drop=True)
-    clean_rows = int(len(clean_df))
-
-    X = clean_df[RAW_FEATURES].copy()
-    y = clean_df[TARGET_COLUMN].copy()
-
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=test_size, random_state=random_state
-    )
-
-    summary_stats = (
-        clean_df.describe()
-        .loc[["mean", "std", "min", "50%", "max"]]
-        .round(3)
-        .to_dict()
-    )
-
-    cleaning_report: dict[str, Any] = {
-        "raw_rows": raw_rows,
-        "missing_values_total": total_missing,
-        "missing_by_column": missing_counts,
-        "duplicate_rows_removed": duplicate_count,
-        "clean_rows": clean_rows,
-        "train_rows": int(len(X_train)),
-        "test_rows": int(len(X_test)),
-        "test_size": test_size,
-        "random_state": random_state,
-        "summary_stats": summary_stats,
+    report = {
+        "rows_raw": rows_raw,
+        "invalid_removed": rows_raw - rows_after_invalid,
+        "duplicates_removed": rows_after_invalid - len(df),
+        "rows_used": len(df),
     }
+    return df, report
 
-    return clean_df, X_train, X_test, y_train, y_test, cleaning_report
+
+def split_dataset(df: pd.DataFrame):
+    """Split cleaned concrete mix data into 80% training and 20% testing sets."""
+    X = df[FEATURES]
+    y = df[TARGET]
+    return train_test_split(X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE)
+
+
+def build_dataset_metadata(
+    df: pd.DataFrame,
+    report: dict,
+    X_train: pd.DataFrame,
+    X_test: pd.DataFrame,
+) -> dict:
+    """Build dataset summary metadata (feature ranges and observed strengths) for metrics.json."""
+    return {
+        "source": "UCI Machine Learning Repository - Concrete Compressive Strength (Yeh, 1998)",
+        "url": DATASET_PAGE,
+        **report,
+        "train_rows": len(X_train),
+        "test_rows": len(X_test),
+        # Min/max of each input, used by the app to warn about unusual values.
+        "feature_ranges": {
+            f: {
+                "min": float(df[f].min()),
+                "max": float(df[f].max()),
+                "mean": round(float(df[f].mean()), 2),
+            }
+            for f in FEATURES
+        },
+        # All observed strengths, used to explain where a prediction sits.
+        "strength_values": sorted(df[TARGET].round(2).tolist()),
+    }

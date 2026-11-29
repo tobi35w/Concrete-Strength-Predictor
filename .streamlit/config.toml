@@ -1,0 +1,28 @@
+# Streamlit settings for CONCRETE IQ.
+# Streamlit reads this file automatically when you run `streamlit run app.py`
+# from inside the project folder.
+
+[theme]
+base = "light"
+primaryColor = "#0A0A0A"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F5F5"
+textColor = "#0A0A0A"
+borderColor = "#E5E5E5"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+baseRadius = "0.625rem"
+showSidebarBorder = false
+
+# The sidebar uses an inverted (black) theme.
+[theme.sidebar]
+backgroundColor = "#0A0A0A"
+secondaryBackgroundColor = "#171717"
+textColor = "#FAFAFA"
+primaryColor = "#FFFFFF"
+borderColor = "#262626"
+
+[client]
+toolbarMode = "viewer"   # hide developer options such as the Deploy button
+
+[browser]
+gatherUsageStats = false

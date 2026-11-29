@@ -1,146 +1,185 @@
-# Concrete Strength Predictor
+# CONCRETE IQ: Concrete Strength Predictor
 
-Group 5 Machine Learning Project (Python)
+A machine learning web app that predicts the **compressive strength of concrete (MPa)**
+from its mix design and curing age. A **Random Forest Regressor** trained on the
+UCI Concrete Compressive Strength dataset powers it, and the interface is built
+with Streamlit in a black-and-white engineering-dashboard style.
 
-## Overview
+> This is a machine learning estimate, not a certified laboratory test.
 
-Concrete Strength Predictor is an end-to-end Python machine learning application that predicts concrete compressive strength (in MPa and psi) from eight mix-design ingredients and curing age.
+## How to run
 
-The project adapts the dataset and baseline scope from AxelSeanCP/Concrete-Strength-Prediction and upgrades it into a modular, leak-free scikit-learn pipeline with domain feature engineering, cross-validated hyperparameter tuning, automated tests, a command-line predictor, and an interactive Streamlit web app.
+You need **Python 3.11 or newer**. Check with `python3 --version` (on Windows: `python --version`).
+If it's missing or older, install it from https://www.python.org/downloads/.
 
-## Key Features and Improvements
+### First time only: set up
 
-1. Leak-Free Pipelines (`src/features.py`, `src/models_baseline.py`, `src/models_advanced.py`): Wraps feature engineering, scaling, and regression models inside `sklearn.pipeline.Pipeline` to prevent train/test data leakage.
-2. Data Cleaning (`src/preprocessing.py`): Removes 25 exact duplicate records (1,030 raw rows to 1,005 unique rows; 804 training and 201 test samples) while retaining valid 180 to 365 day curing records.
-3. Civil Engineering Features (`ConcreteFeatureEngineer`): Computes seven domain features (`total_binder`, `water_cement_ratio`, `water_binder_ratio`, `total_aggregate`, `aggregate_binder_ratio`, `fine_to_coarse_ratio`, and `log_age`).
-4. Model Benchmarking and Tuning (`src/train_and_tune.py`): Evaluates nine baseline and ensemble models with 5-fold cross-validation and optimizes Gradient Boosting via `RandomizedSearchCV`.
-5. Interactive Deployment and QA (`app.py`, `predict_cli.py`, `tests/test_pipeline.py`): Provides a Streamlit web dashboard, a CLI prediction utility with structural concrete grade classification, and a `pytest` test suite.
-
-## Group 5 Members and Responsibilities
-
-1. Emezue Chukwuebuka Daniel (24/2672)
-   Role: Project Lead and Data Acquisition
-   Files: `src/data_loader.py`, `dataset/Concrete_Data.xls`
-   Dependency: Project kickoff (no upstream dependency)
-
-2. Iyinbor Benjamin (24/2067)
-   Role: Data Cleaning and Preprocessing Engineer
-   Files: `src/preprocessing.py`
-   Dependency: Member 1
-
-3. Oarue-Itseuwa Osione Onoarue (24/2160)
-   Role: Exploratory Data Analysis and Visualization Lead
-   Files: `src/eda.py`, `outputs/figures/eda_*.png`
-   Dependency: Member 2
-
-4. Daodu Oluwaseun James (24/1370)
-   Role: Feature Engineering Specialist
-   Files: `src/features.py`
-   Dependency: Members 2 and 3
-
-5. Kola-Kareem Oladipupo Tobiloba (24/1133)
-   Role: Baseline Modeling Engineer
-   Files: `src/models_baseline.py`
-   Dependency: Member 4
-
-6. Livi-Uzodinma Ugochukwu Daniel (24/2128)
-   Role: Advanced and Ensemble Modeling Engineer
-   Files: `src/models_advanced.py`
-   Dependency: Members 4 and 5
-
-7. Dare James Daniel (24/0781)
-   Role: Hyperparameter Tuning and Cross-Validation Engineer
-   Files: `src/train_and_tune.py`, `models/best_model.joblib`, `outputs/metrics.json`
-   Dependency: Members 5 and 6
-
-8. Ebenezer Anjolajesu Semilore (24/2370)
-   Role: Model Evaluation and Interpretability Analyst
-   Files: `src/evaluate.py`, `outputs/figures/eval_*.png`
-   Dependency: Member 7
-
-9. Daniel Peter (24/1345)
-   Role: Application and Deployment Engineer
-   Files: `app.py`, `predict_cli.py`
-   Dependency: Members 4 and 7
-
-10. Obregoro Iruo-oghene (24/0144)
-    Role: Testing, Documentation, and Presentation Coordinator
-    Files: `tests/test_pipeline.py`, `README.md`, `requirements.txt`, `scripts/generate_*.py`, `deliverables/*`
-    Dependency: Members 1 through 9
-
-## Model Benchmark Results
-
-Evaluated on 1,005 unique concrete mix records (804 train / 201 test, 5-fold cross-validation):
-
-1. Tuned Gradient Boosting (Selected Best Model): CV R2 = 0.9241, Test R2 = 0.9438, Test RMSE = 4.09 MPa, Test MAE = 2.66 MPa
-2. Gradient Boosting: CV R2 = 0.9224, Test R2 = 0.9425, Test RMSE = 4.14 MPa, Test MAE = 2.80 MPa
-3. HistGradientBoosting: CV R2 = 0.9207, Test R2 = 0.9364, Test RMSE = 4.35 MPa, Test MAE = 2.72 MPa
-4. Extra Trees: CV R2 = 0.9017, Test R2 = 0.9271, Test RMSE = 4.66 MPa, Test MAE = 2.92 MPa
-5. Random Forest: CV R2 = 0.9005, Test R2 = 0.9200, Test RMSE = 4.89 MPa, Test MAE = 3.47 MPa
-6. SVR (RBF): CV R2 = 0.8743, Test R2 = 0.8907, Test RMSE = 5.71 MPa, Test MAE = 3.79 MPa
-7. KNN Regressor: CV R2 = 0.8084, Test R2 = 0.8467, Test RMSE = 6.76 MPa, Test MAE = 5.07 MPa
-8. Ridge Regression: CV R2 = 0.8207, Test R2 = 0.8157, Test RMSE = 7.42 MPa, Test MAE = 5.68 MPa
-9. Linear Regression: CV R2 = 0.8210, Test R2 = 0.8144, Test RMSE = 7.44 MPa, Test MAE = 5.68 MPa
-
-## Project Structure
-
-* `dataset/`: UCI Concrete dataset (`Concrete_Data.xls`) and dataset documentation (`Concrete_Readme.txt`)
-* `src/`: Modular data loading, cleaning, EDA, feature engineering, training, tuning, and evaluation modules
-* `models/`: Serialized best model pipeline (`best_model.joblib`)
-* `outputs/`: Benchmark metrics (`metrics.json`) and generated figures (`outputs/figures/`)
-* `deliverables/`: Group 5 PowerPoint presentation (`.pptx`) and Work Breakdown and Dependencies report (`.pdf`)
-* `scripts/`: Automated presentation and PDF report generators
-* `tests/`: Automated `pytest` verification suite
-* `app.py`: Interactive Streamlit web application
-* `predict_cli.py`: Command-line strength prediction script
-* `concrete_strength_predictive_analytics.py`: Main end-to-end training and evaluation entry point
-
-## Installation and Usage
-
-Install required Python packages:
+Open **Terminal** and run these commands one at a time:
 
 ```bash
+cd ~/PythonProjects/concrete-strength-predictor
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+python train_model.py
 ```
 
-Run the full training, tuning, and evaluation pipeline:
+These commands:
+
+1. Go to the project folder (if you unzipped it somewhere else, `cd` there instead).
+2. Create a private Python environment in `.venv` so the libraries don't affect anything else.
+3. Switch the terminal into that environment. Your prompt now starts with `(.venv)`.
+4. Install the libraries listed in `requirements.txt`.
+5. Train the model (under a minute) and print its real R², MAE and RMSE. A trained model is
+   already included, but retraining makes it match your installed version of scikit-learn.
+
+**Windows (PowerShell):** use `cd` with your folder path, then `python -m venv .venv`,
+`.venv\Scripts\Activate.ps1`, `pip install -r requirements.txt` and `python train_model.py`.
+
+### Every time: start the app
 
 ```bash
-python concrete_strength_predictive_analytics.py
-```
-
-Predict concrete strength from the command line:
-
-```bash
-python predict_cli.py --cement 350 --slag 50 --ash 0 --water 175 --superplastic 5 --coarseagg 1000 --fineagg 800 --age 28
-```
-
-Launch the interactive Streamlit web application:
-
-```bash
+cd ~/PythonProjects/concrete-strength-predictor
+source .venv/bin/activate
 streamlit run app.py
 ```
 
-Run automated tests:
+Your browser opens the app at **http://localhost:8501**. Keep the Terminal window open
+while you use it; press `Ctrl + C` there to stop the app.
+
+> Always start it from inside the project folder, or Streamlit won't find the
+> black-and-white theme in `.streamlit/config.toml`.
+
+### Run automated tests
 
 ```bash
 pytest -v
 ```
 
-## Deliverables
+### Open it on your phone
 
-* PowerPoint Presentation: `deliverables/Group5_Concrete_Strength_Predictor.pptx`
-* Work Breakdown and Dependency Report: `deliverables/Group5_Work_Breakdown_and_Dependencies.pdf`
-* Saved Model Artifact: `models/best_model.joblib`
-* Evaluation Metrics: `outputs/metrics.json`
+A phone can't run the Python code itself, but it can open the app running on your computer:
 
-## Reference Repositories
+1. Connect the phone to the **same Wi-Fi** as the computer.
+2. Start the app on the computer as above. Terminal prints a **Network URL**,
+   such as `http://192.168.0.10:8501`.
+3. Type that address into the phone's browser. The layout adapts to the small screen;
+   tap the `>>` button at the top left for the menu.
 
-* https://github.com/AxelSeanCP/Concrete-Strength-Prediction
-* https://github.com/PrathicaShettyM/ConcreteStrengthPrediction
-* https://github.com/mtaimoor1407/Concrete-Strength-Predictor
-* https://github.com/Laurentius96/Regression_Applied_to_Materials_Engineering
-* https://github.com/deringirish/concrete-strength-prediction-decision-tree-regression
-* https://github.com/BhaveshBhakta/Concrete-Strength-Prediction-Using-ML
-* https://github.com/rooshmica/Concrete-Compressive-Strength-Prediction
-* https://github.com/Mythili-Pandiyarajan/concrete-strength-prediction
+If the phone can't connect, allow incoming connections for Python when macOS asks,
+and check that both devices are on the same network.
+
+## Features
+
+- **Dashboard:** total predictions, the model's real R² score, average predicted strength and recent activity.
+- **Strength Predictor:** eight labelled inputs in four sections (cementitious materials, water & admixtures, aggregates, curing age), with:
+  - input validation (missing, negative or unrealistic values are rejected);
+  - warnings when a value is outside the range the model was trained on;
+  - the predicted strength, a visual strength meter and a plain-English interpretation;
+  - how much the 200 trees agree, the mix composition (including water–cement ratio) and a strength-over-curing-age chart;
+  - **Load sample mix**, which fills the form with a real test-set mix so you can compare the prediction with its laboratory result.
+- **Prediction History:** every prediction is saved in SQLite, with its date, time and inputs. You can delete one record, delete all of them, or export to CSV.
+- **Model Performance:** R², MAE, RMSE and 5-fold cross-validation, an actual-vs-predicted chart, feature importance, a Linear Regression baseline and an overfitting check.
+- **About Project:** the problem, the pipeline, the dataset and the limitations.
+- Responsive layout for desktop and mobile.
+
+## Model results (test set of 201 unseen mixes)
+
+| Metric | Random Forest | Linear Regression (baseline) |
+|---|---|---|
+| R² | **0.912** | 0.580 |
+| MAE | **3.48 MPa** | 8.90 MPa |
+| RMSE | **5.11 MPa** | 11.19 MPa |
+
+5-fold cross-validation R² on the training data: **0.888 ± 0.008**.
+`train_model.py` produces every number above, and the app reads them from `model/metrics.json`.
+
+## Group 5 Team Architecture and Member Responsibilities
+
+The codebase is modularized into 10 distinct parts so every Group 5 member owns a dedicated component:
+
+| Member | Name | Matric No. | Role & Focus | Owned Files | Depends On |
+|---|---|---|---|---|---|
+| Member 1 | Emezue Chukwuebuka Daniel | 24/2672 | Project Lead, Configuration & Data Acquisition | `src/__init__.py`, `src/config.py`, `src/data_loader.py`, `data/concrete_data.csv`, `data/README.md` | None |
+| Member 2 | Iyinbor Benjamin | 24/2067 | Data Cleaning, Validation & Train/Test Split Engineer | `src/preprocessing.py` | Member 1 |
+| Member 3 | Oarue-Itseuwa Osione Onoarue | 24/2160 | Machine Learning Training & Baseline Engineer | `src/modeling.py` | Member 2 |
+| Member 4 | Daodu Oluwaseun James | 24/1370 | Model Evaluation, Cross-Validation & Persistence Specialist | `src/evaluation.py`, `train_model.py`, `model/concrete_model.joblib`, `model/metrics.json` | Members 2 & 3 |
+| Member 5 | Kola-Kareem Oladipupo Tobiloba | 24/1133 | Prediction Engine, Input Validation & Mix Analytics Lead | `src/predictor.py` | Members 1 & 4 |
+| Member 6 | Livi-Uzodinma Ugochukwu Daniel | 24/2128 | Database & Prediction History Backend Engineer | `src/database_manager.py`, `database.py` | Member 1 |
+| Member 7 | Dare James Daniel | 24/0781 | UI Design System, Theme & Reusable Chart Components Engineer | `style.css`, `.streamlit/config.toml`, `src/ui_components.py` | Member 1 |
+| Member 8 | Ebenezer Anjolajesu Semilore | 24/2370 | Dashboard & Strength Predictor Pages Engineer | `src/pages_core.py` | Members 5, 6 & 7 |
+| Member 9 | Daniel Peter | 24/1345 | History, Model Performance, About Pages & App Shell Engineer | `src/pages_insights.py`, `app.py`, `requirements.txt` | Members 4, 6, 7 & 8 |
+| Member 10 | Obregoro Iruo-oghene | 24/0144 | QA Testing, Documentation & Group Deliverables Coordinator | `tests/test_concrete_iq.py`, `README.md`, `PROJECT_EXPLANATION.md`, `scripts/*`, `deliverables/*` | Members 1–9 |
+
+## Project structure
+
+```
+concrete-strength-predictor/
+├── app.py                     # Streamlit entrypoint and page router
+├── train_model.py             # End-to-end training & evaluation pipeline
+├── database.py                # SQLite root wrapper for prediction history
+├── style.css                  # Black-and-white styling used by app.py
+├── requirements.txt           # Python libraries to install
+├── README.md                  # Documentation and Group 5 breakdown
+├── PROJECT_EXPLANATION.md     # Full explanation, defence Q&A & script
+├── .streamlit/
+│   └── config.toml            # Streamlit theme (colours, font, sidebar)
+├── src/
+│   ├── __init__.py            # Package root (Member 1)
+│   ├── config.py              # Paths, features, fields, sections & pages (Member 1)
+│   ├── data_loader.py         # Dataset loading & column checks (Member 1)
+│   ├── preprocessing.py       # Cleaning, deduplication & 80/20 split (Member 2)
+│   ├── modeling.py            # Random Forest & Linear baseline training (Member 3)
+│   ├── evaluation.py          # Metrics, 5-fold CV & artifact persistence (Member 4)
+│   ├── predictor.py           # Validation, prediction, intervals & ratios (Member 5)
+│   ├── database_manager.py    # SQLite CRUD backend (Member 6)
+│   ├── ui_components.py       # Reusable UI & Plotly styling helpers (Member 7)
+│   ├── pages_core.py          # Dashboard & Strength Predictor pages (Member 8)
+│   └── pages_insights.py      # History, Performance, About & Sidebar (Member 9)
+├── data/
+│   ├── concrete_data.csv      # UCI dataset (1,030 rows)
+│   ├── README.md              # Dataset source and licence
+│   └── predictions.db         # Created automatically: prediction history
+├── model/
+│   ├── concrete_model.joblib  # Trained Random Forest (created by train_model.py)
+│   └── metrics.json           # Evaluation results (created by train_model.py)
+├── scripts/
+│   ├── team_metadata.py       # Group 5 member roster and dependencies
+│   └── generate_deliverables.py  # Builds Group 5 PDF assignment & dependency reports
+├── deliverables/
+│   ├── Group5_Work_Assignment_and_Handoff_Plan.pdf
+│   └── Group5_Work_Breakdown_and_Dependencies.pdf
+└── tests/
+    └── test_concrete_iq.py    # Automated pytest suite
+```
+
+## Using the app
+
+1. Open **Strength Predictor** from the sidebar (or the button on the dashboard).
+2. Enter all eight values (use `0` for ingredients the mix does not contain), or press **Load sample mix**.
+3. Press **Predict Strength** (or press Enter).
+4. Review the result, then see it saved under **Prediction History**.
+
+To start with an empty history, delete `data/predictions.db` or use **Clear all** on the History page.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| App says "The model is not ready yet" | Run `python train_model.py` and refresh the page. |
+| `Dataset not found` when training | See `data/README.md` to download the UCI dataset. |
+| Sidebar mentions a scikit-learn version mismatch | Run `python train_model.py` to retrain with your version. |
+| `streamlit: command not found` | Activate the virtual environment first (see How to run). |
+| Port 8501 already in use | `streamlit run app.py --server.port 8502` |
+
+## Dataset and licence
+
+UCI Machine Learning Repository: [Concrete Compressive Strength](https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength),
+donated by Prof. I-Cheng Yeh, licensed CC BY 4.0. Reference: I-C. Yeh (1998),
+*Cement and Concrete Research*, 28(12), 1797–1808.
+
+## Disclaimer
+
+Concrete IQ gives statistical estimates based on historical laboratory data. It does
+not certify strength or structural suitability. Always confirm strength with standard
+laboratory testing and qualified engineering judgement.
